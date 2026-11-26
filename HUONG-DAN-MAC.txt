@@ -1,0 +1,25 @@
+GOOGLE PLAY SEARCH TOOL - HƯỚNG DẪN CHẠY TRÊN MAC
+==================================================
+
+1. Cài Node.js (chỉ làm 1 lần)
+   - Vào https://nodejs.org, tải bản LTS (nút màu xanh), mở file .pkg, bấm Continue cho tới hết.
+   - Máy đã có Homebrew thì bỏ qua bước này, run.command sẽ tự cài.
+
+2. Chạy tool
+   - Nhấp đúp vào file run.command.
+   - Lần đầu tool tự tải thư viện, cần có Internet, mất khoảng 1-2 phút.
+   - Trình duyệt sẽ tự mở trang tool. Nếu không tự mở, copy địa chỉ http://127.0.0.1:... trong cửa sổ Terminal dán vào trình duyệt.
+
+3. Nếu Mac báo "không thể mở" hoặc "nhà phát triển không xác định"
+   - Chuột phải vào run.command, chọn Open, rồi bấm Open lần nữa.
+   - Nếu vẫn báo không có quyền: mở Terminal, gõ  chmod +x  (có dấu cách phía sau),
+     kéo file run.command thả vào cửa sổ Terminal, rồi nhấn Enter. Sau đó nhấp đúp lại.
+
+4. Trong lúc dùng
+   - GIỮ cửa sổ Terminal mở. Đóng nó thì trang web ngừng hoạt động.
+   - Bấm nút "Hướng dẫn" ở góc trên trang web để xem ý nghĩa từng ô và các giới hạn.
+   - Bấm Excel/CSV thì file tải về thư mục Downloads, đồng thời lưu thêm 1 bản trong thư mục exports/ cạnh file run.command.
+   - Lịch sử tìm kiếm lưu trên trình duyệt: bấm "Lịch sử" để mở lại mà không phải tìm lại.
+
+5. Tắt tool
+   - Bấm vào cửa sổ Terminal, nhấn Ctrl + C, rồi đóng cửa sổ.

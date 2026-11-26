@@ -1,0 +1,12 @@
+node_modules
+exports
+test
+examples
+cc-bot.bat
+CLAUDE.md
+run.bat
+run.command
+HUONG-DAN-MAC.txt
+*.xlsx
+.claude
+drive.json

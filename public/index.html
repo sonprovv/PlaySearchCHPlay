@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Play Research • Google Play Search</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+<script defer src="/vendor/exceljs.min.js"></script>
+<script type="module" src="/app.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><div class="logo">▶</div><div><strong>Play Research</strong><small>GOOGLE PLAY SEARCH • V5</small></div></div>
+  <div class="top-actions">
+    <span id="mode-chip" class="chip chip-muted">…</span>
+    <button id="history-button" type="button" class="btn ghost">🕘 Lịch sử</button>
+    <button id="help-button" type="button" class="btn ghost">❓ Hướng dẫn</button>
+  </div>
+</header>
+
+<main class="layout">
+  <aside class="card sidebar">
+    <form id="search-form" novalidate>
+      <div class="section-title"><h2>Tìm kiếm</h2><span id="count" class="pill">0 keyword</span></div>
+      <label for="keywords" class="label">Danh sách keyword</label>
+      <textarea id="keywords" rows="8" placeholder="Mỗi dòng 1 keyword, hoặc cách nhau bằng dấu phẩy&#10;vd: memory games for seniors"></textarea>
+      <div class="row gap-s">
+        <button type="button" class="btn small" id="import-button">↑ Import TXT/JSON</button>
+        <input type="file" id="import-file" accept=".txt,.json,.csv" hidden>
+        <button type="button" class="btn small" id="clear">Xóa hết</button>
+      </div>
+      <label for="preset" class="label">Gợi ý theo chủ đề</label>
+      <div class="row gap-s"><select id="preset"><option value="">Chọn chủ đề…</option></select><button type="button" class="btn small" id="add-preset">+ Thêm</button></div>
+      <button type="button" class="link-button" id="copy-prompt">Copy prompt nhờ AI gợi ý keyword ↗</button>
+
+      <div class="divider"></div>
+      <div class="grid-2">
+        <div><label for="country" class="label">Quốc gia</label>
+          <select id="country"><option value="us">Mỹ (us)</option><option value="vn">Việt Nam (vn)</option><option value="in">Ấn Độ (in)</option><option value="br">Brazil (br)</option><option value="id">Indonesia (id)</option><option value="gb">Anh (gb)</option><option value="ca">Canada (ca)</option><option value="au">Úc (au)</option><option value="de">Đức (de)</option><option value="fr">Pháp (fr)</option><option value="jp">Nhật (jp)</option><option value="kr">Hàn (kr)</option><option value="th">Thái Lan (th)</option><option value="ph">Philippines (ph)</option><option value="mx">Mexico (mx)</option><option value="es">Tây Ban Nha (es)</option><option value="it">Ý (it)</option><option value="ru">Nga (ru)</option><option value="tr">Thổ Nhĩ Kỳ (tr)</option><option value="sa">Ả Rập Xê Út (sa)</option></select></div>
+        <div><label for="lang" class="label">Ngôn ngữ</label>
+          <select id="lang"><option value="en">English (en)</option><option value="vi">Tiếng Việt (vi)</option><option value="es">Español (es)</option><option value="pt-BR">Português BR (pt-BR)</option><option value="id">Indonesia (id)</option><option value="hi">हिन्दी (hi)</option><option value="th">ไทย (th)</option><option value="ja">日本語 (ja)</option><option value="ko">한국어 (ko)</option><option value="zh-TW">中文 (zh-TW)</option><option value="de">Deutsch (de)</option><option value="fr">Français (fr)</option><option value="it">Italiano (it)</option><option value="ru">Русский (ru)</option><option value="tr">Türkçe (tr)</option><option value="ar">العربية (ar)</option></select></div>
+        <div><label for="limit" class="label">App / keyword</label><input id="limit" type="number" min="1" max="250" value="20" inputmode="numeric"></div>
+        <div><label for="previews" class="label">Screenshot / app</label><input id="previews" type="number" min="0" max="10" value="3" inputmode="numeric"></div>
+      </div>
+      <div class="checks">
+        <label class="check"><input id="detail" type="checkbox" checked><span>Lấy thông tin chi tiết <em>(lượt tải, email, ngày cập nhật…)</em></span></label>
+        <label class="check"><input id="dedup" type="checkbox" checked><span>Gộp app trùng giữa các keyword</span></label>
+        <label class="check"><input id="embed" type="checkbox" checked><span>Nhúng ảnh vào Excel</span></label>
+      </div>
+      <p id="estimate" class="hint"></p>
+      <button id="submit" class="btn primary block" type="submit">🔍 Tìm kiếm</button>
+      <p class="hint center" id="limits-hint">Tối đa 300 keyword, 10.000 kết quả / lượt.</p>
+    </form>
+  </aside>
+
+  <section class="content">
+    <div class="stats">
+      <article class="stat"><small>Ứng dụng</small><strong id="stat-apps">—</strong><span>sau khi gộp trùng</span></article>
+      <article class="stat"><small>Keyword</small><strong id="stat-keywords">—</strong><span id="stat-keywords-sub">đã tìm</span></article>
+      <article class="stat"><small>Đang hiển thị</small><strong id="stat-shown">—</strong><span>sau bộ lọc</span></article>
+      <article class="stat"><small>Đã chọn</small><strong id="stat-selected">0</strong><span>để xuất riêng</span></article>
+    </div>
+
+    <section class="card status" aria-live="polite">
+      <div class="section-title"><h2 id="phase">Sẵn sàng</h2><span id="progress-label" class="muted"></span></div>
+      <progress id="progress" max="1" value="0"></progress>
+      <p id="status-text" class="status-text">Nhập keyword rồi bấm Tìm kiếm. Kết quả hiện dần trong lúc chạy.</p>
+      <div class="row gap-s wrap">
+        <button id="stop" type="button" class="btn danger small" hidden>■ Dừng</button>
+        <button id="retry-failed" type="button" class="btn small" hidden>↻ Chạy lại keyword lỗi</button>
+      </div>
+      <details id="warnings" class="warnings" hidden><summary id="warnings-summary">Cảnh báo</summary><ul id="warnings-list"></ul></details>
+    </section>
+
+    <section class="card results">
+      <div class="section-title">
+        <div><h2>Danh sách ứng dụng</h2><p class="muted" id="result-count">Chưa có kết quả</p></div>
+        <div class="seg" role="group" aria-label="Kiểu hiển thị">
+          <button type="button" class="seg-btn active" data-view="grid">▦ Lưới</button>
+          <button type="button" class="seg-btn" data-view="table">☰ Bảng</button>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <input id="filter" type="search" placeholder="🔎 Lọc theo tên, package, developer, keyword…">
+        <select id="sort" aria-label="Sắp xếp">
+          <option value="rank">Sắp xếp: Thứ hạng tìm kiếm</option>
+          <option value="rating">Rating cao nhất</option>
+          <option value="ratings">Nhiều đánh giá nhất</option>
+          <option value="installs">Lượt tải nhiều nhất</option>
+          <option value="updated">Cập nhật gần nhất</option>
+          <option value="released">Phát hành mới nhất</option>
+          <option value="keywords">Xuất hiện ở nhiều keyword nhất</option>
+          <option value="name">Tên A → Z</option>
+        </select>
+      </div>
+      <div class="filters">
+        <select id="f-rating" aria-label="Rating"><option value="0">Rating: tất cả</option><option value="3">≥ 3.0 ★</option><option value="3.5">≥ 3.5 ★</option><option value="4">≥ 4.0 ★</option><option value="4.5">≥ 4.5 ★</option></select>
+        <select id="f-installs" aria-label="Lượt tải"><option value="0">Lượt tải: tất cả</option><option value="1000">≥ 1K</option><option value="10000">≥ 10K</option><option value="100000">≥ 100K</option><option value="1000000">≥ 1M</option><option value="10000000">≥ 10M</option><option value="100000000">≥ 100M</option></select>
+        <select id="f-ads" aria-label="Quảng cáo"><option value="">Quảng cáo: tất cả</option><option value="yes">Có quảng cáo</option><option value="no">Không quảng cáo</option></select>
+        <select id="f-price" aria-label="Giá"><option value="">Giá: tất cả</option><option value="free">Miễn phí</option><option value="paid">Trả phí</option></select>
+        <select id="f-category" aria-label="Danh mục"><option value="">Danh mục: tất cả</option></select>
+        <select id="f-keyword" aria-label="Keyword"><option value="">Keyword: tất cả</option></select>
+        <button type="button" id="reset-filters" class="btn small ghost">✕ Xóa lọc</button>
+      </div>
+
+      <div class="export-bar">
+        <div class="row gap-s wrap">
+          <label class="check inline"><input type="checkbox" id="select-page"><span>Chọn cả trang</span></label>
+          <button type="button" id="select-filtered" class="btn small ghost">Chọn tất cả kết quả lọc</button>
+          <button type="button" id="clear-selection" class="btn small ghost">Bỏ chọn</button>
+        </div>
+        <div class="row gap-s wrap">
+          <select id="export-scope" aria-label="Phạm vi xuất"><option value="all">Xuất: tất cả app</option><option value="filtered">Xuất: theo bộ lọc</option><option value="selected">Xuất: app đã chọn</option></select>
+          <button type="button" id="export-xlsx" class="btn primary small">⬇ Excel</button>
+          <button type="button" id="export-csv" class="btn small">⬇ CSV</button>
+        </div>
+      </div>
+
+      <div id="drive-bar" class="drive-bar" hidden>
+        <div class="row gap-s wrap"><span class="drive-logo">▲</span><span id="drive-status" class="muted">Google Drive: chưa kết nối</span></div>
+        <div class="row gap-s wrap">
+          <label class="check inline"><input type="checkbox" id="drive-save"><span>Lưu thêm lên Drive khi xuất</span></label>
+          <button type="button" id="drive-connect" class="btn small">Kết nối Google Drive</button>
+          <button type="button" id="drive-folder" class="btn small ghost" hidden>📁 Đổi thư mục</button>
+          <button type="button" id="drive-disconnect" class="btn small ghost" hidden>Ngắt kết nối</button>
+        </div>
+      </div>
+
+      <div id="apps" class="apps grid-view"><div class="empty"><div class="empty-icon">⌕</div><h3>Chưa có kết quả</h3><p>Kết quả gồm icon, rating, lượt tải, screenshot và link Google Play sẽ hiện ở đây.</p></div></div>
+
+      <nav id="pagination" class="pagination" hidden aria-label="Phân trang">
+        <div class="pages" id="pages"></div>
+        <div class="row gap-s">
+          <label for="page-size" class="muted">Mỗi trang</label>
+          <select id="page-size"><option>24</option><option selected>48</option><option>96</option><option>200</option></select>
+          <label for="page-jump" class="muted">Đến trang</label>
+          <input id="page-jump" type="number" min="1" inputmode="numeric">
+          <span id="page-total" class="muted"></span>
+        </div>
+      </nav>
+    </section>
+  </section>
+</main>
+<footer class="footer">Play Research V5 • Dữ liệu công khai từ Google Play • Scraper không chính thức • <a href="/privacy">Privacy Policy</a></footer>
+
+<dialog id="detail-dialog"><div class="dialog-head"><h2>Thông tin ứng dụng</h2><button type="button" class="btn small" data-close>Đóng ✕</button></div><div id="detail-body"></div></dialog>
+
+<dialog id="history-dialog"><div class="dialog-head"><h2>Lịch sử tìm kiếm</h2><button type="button" class="btn small" data-close>Đóng ✕</button></div><p class="hint">Lưu 15 lượt gần nhất ngay trên trình duyệt này. Bấm "Mở" để xem lại và xuất lại Excel/CSV mà không phải tìm lại.</p><div id="history-list"></div></dialog>
+
+<dialog id="access-dialog"><form method="dialog" id="access-form"><div class="dialog-head"><h2>Nhập mật khẩu truy cập</h2></div><p class="hint">Bản online được khóa bằng mật khẩu. Hỏi người quản lý tool để lấy mật khẩu.</p><input id="access-key" type="password" autocomplete="current-password" placeholder="Mật khẩu"><p id="access-error" class="error-text"></p><button class="btn primary block" type="submit">Vào tool</button></form></dialog>
+
+<dialog id="help-dialog"><div class="dialog-head"><h2>Hướng dẫn sử dụng</h2><button type="button" class="btn small" data-close>Đóng ✕</button></div><div class="help">
+<h3>Cách dùng nhanh</h3>
+<ol><li>Nhập keyword vào ô <b>Danh sách keyword</b>: mỗi dòng một keyword, hoặc cách nhau bằng dấu phẩy. Có thể <b>Import TXT/JSON</b> hoặc chọn <b>Gợi ý theo chủ đề</b> → <b>+ Thêm</b>.</li>
+<li>Chọn quốc gia, ngôn ngữ, số app mỗi keyword → bấm <b>🔍 Tìm kiếm</b>. Kết quả hiện dần trong lúc chạy; bấm <b>■ Dừng</b> nếu muốn dừng giữa chừng (giữ lại những gì đã có).</li>
+<li>Dùng ô lọc, <b>Sắp xếp</b> và các bộ lọc (rating, lượt tải, quảng cáo, giá, danh mục, keyword) để thu hẹp danh sách. Đổi <b>Lưới / Bảng</b> ở góc phải.</li>
+<li>Tick chọn app nếu chỉ muốn xuất một phần. Chọn phạm vi <b>Xuất: tất cả / theo bộ lọc / đã chọn</b> rồi bấm <b>⬇ Excel</b> hoặc <b>⬇ CSV</b>.</li></ol>
+<h3>Ý nghĩa các ô</h3>
+<dl><dt>Quốc gia</dt><dd>Cửa hàng Google Play của nước nào. Kết quả và thứ hạng thay đổi theo quốc gia.</dd>
+<dt>Ngôn ngữ</dt><dd>Ngôn ngữ của tên và mô tả app trả về.</dd>
+<dt>App / keyword</dt><dd>Số app lấy cho mỗi keyword (1–250). Google có thể trả ít hơn nếu keyword hiếm.</dd>
+<dt>Screenshot / app</dt><dd>Số ảnh chụp màn hình nhúng vào Excel cho mỗi app (0–10).</dd>
+<dt>Lấy thông tin chi tiết</dt><dd>Lấy thêm lượt tải, ngày cập nhật, email dev, có quảng cáo/mua trong app… Bộ lọc lượt tải/quảng cáo cần tùy chọn này. Chậm hơn.</dd>
+<dt>Gộp app trùng</dt><dd>Một app xuất hiện ở nhiều keyword chỉ giữ một dòng, ghi rõ các keyword đã gặp.</dd>
+<dt>Nhúng ảnh vào Excel</dt><dd>Đưa icon và screenshot vào thẳng file. Với danh sách rất lớn, bỏ chọn để xuất nhanh và file nhẹ (vẫn có link ảnh).</dd></dl>
+<h3>Giới hạn mỗi lượt</h3>
+<ul><li>Tối đa <b>300 keyword</b>, và số keyword × App/keyword tối đa <b>10.000</b>.</li><li>Mỗi lúc một lượt. Đang chạy thì nút Tìm kiếm bị khóa.</li></ul>
+<h3>Lưu lên Google Drive</h3>
+<p>Bấm <b>Kết nối Google Drive</b> và đăng nhập tài khoản Google của bạn. Sau đó tick <b>Lưu thêm lên Drive khi xuất</b>: mỗi lần bấm ⬇ Excel/CSV, file vừa tải về máy đồng thời được lưu vào thư mục <b>Play Research</b> trên Drive (hoặc thư mục bạn chọn bằng <b>📁 Đổi thư mục</b>). Tool chỉ có quyền với file do nó tạo, không đọc được các file khác trong Drive.</p>
+<h3>Lịch sử</h3>
+<p>Mỗi lượt tìm được lưu trên trình duyệt (15 lượt gần nhất). Bấm <b>🕘 Lịch sử</b> để mở lại, lọc và xuất lại mà không phải tìm lại. Xóa dữ liệu trình duyệt sẽ mất lịch sử.</p>
+<h3>Gặp lỗi?</h3>
+<ul><li>Dòng trạng thái và mục <b>Cảnh báo</b> ghi rõ keyword nào lỗi và vì sao.</li>
+<li>Keyword lỗi khi chạy danh sách dài thường do Google chặn tạm. Đợi vài phút rồi bấm <b>↻ Chạy lại keyword lỗi</b> — kết quả được gộp vào lượt hiện tại.</li>
+<li>Bản chạy trên máy: phải giữ cửa sổ đen (CMD / Terminal) mở. File Excel/CSV vừa tải về, đồng thời lưu thêm một bản trong thư mục <code>exports/</code>.</li></ul>
+</div></dialog>
+</body>
+</html>

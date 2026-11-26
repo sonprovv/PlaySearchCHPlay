@@ -1,0 +1,90 @@
+{
+  "type": "function",
+  "function": {
+    "name": "search_google_play",
+    "description": "Search public Google Play apps by one or many AI-suggested keywords, deduplicate, fetch details, export a formatted Excel .xlsx with app links, icons, screenshot URLs/previews and keyword ranks. Returns file path and summary.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "keyword": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "Legacy single keyword; use instead of keywords."
+        },
+        "country": {
+          "type": "string",
+          "default": "us",
+          "description": "Two-letter market code, e.g. us, vn, in"
+        },
+        "lang": {
+          "type": "string",
+          "default": "en",
+          "description": "Store language, e.g. en, vi"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 250,
+          "default": 20,
+          "description": "Legacy alias for limitPerKeyword."
+        },
+        "keywords": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "minItems": 1,
+          "maxItems": 100,
+          "description": "List of AI-suggested search keywords; use instead of keyword."
+        },
+        "limitPerKeyword": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 250,
+          "default": 20,
+          "description": "Maximum requested apps per keyword. Use instead of limit."
+        },
+        "fullDetail": {
+          "type": "boolean",
+          "default": true
+        },
+        "removeDuplicates": {
+          "type": "boolean",
+          "default": true
+        }
+      },
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "required": [
+            "keywords"
+          ],
+          "not": {
+            "required": [
+              "keyword"
+            ]
+          }
+        },
+        {
+          "required": [
+            "keyword"
+          ],
+          "not": {
+            "required": [
+              "keywords"
+            ]
+          }
+        }
+      ],
+      "not": {
+        "required": [
+          "limit",
+          "limitPerKeyword"
+        ]
+      }
+    }
+  }
+}

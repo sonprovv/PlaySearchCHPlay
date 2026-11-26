@@ -1,0 +1,14 @@
+node_modules/
+results.json
+results.html
+exports/
+results.xlsx
+
+.vercel
+drive.json
+
+# local tooling
+CLAUDE.md
+cc-bot.bat
+.claude/
+*.tgz

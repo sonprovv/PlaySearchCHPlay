@@ -1,0 +1,20 @@
+{
+  "name": "google-play-search-tool",
+  "version": "4.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "search": "node cli.mjs",
+    "test": "node --test",
+    "start": "node server.mjs",
+    "terminal": "node interactive.mjs"
+  },
+  "dependencies": {
+    "@mradex77/google-play-scraper": "^1.3.0",
+    "exceljs": "4.4.0",
+    "sharp": "^0.34.5"
+  }
+}

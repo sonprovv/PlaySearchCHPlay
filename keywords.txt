@@ -1,0 +1,6 @@
+# Dán danh sách keyword do AI đề xuất vào đây, mỗi dòng một keyword.
+sleep tracker
+fasting tracker
+home workout
+wall pilates
+water reminder
