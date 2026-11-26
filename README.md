@@ -21,7 +21,7 @@ Bản local chỉ nghe trên loopback (127.0.0.1), không public Internet. Tool 
 
 - Cấu hình ở `vercel.json`; API là các function trong `api/` (dùng chung `play-api.mjs` với server local), giao diện tĩnh trong `public/`.
 - Biến môi trường `ACCESS_PASSWORD`: nếu đặt, mọi API (trừ `/api/config`) yêu cầu header `x-access-key`; giao diện tự hỏi mật khẩu và nhớ trên trình duyệt.
-- Deploy: `vercel deploy --prod`. Đổi mật khẩu: `vercel env rm ACCESS_PASSWORD production` → `vercel env add ACCESS_PASSWORD production` → deploy lại.
+- Deploy: tự động — Vercel đã nối với repo GitHub, mỗi lần push lên `main` sẽ deploy production (push nhánh khác tạo bản preview). Deploy tay: `vercel deploy --prod`. Đổi mật khẩu: `vercel env rm ACCESS_PASSWORD production` → `vercel env add ACCESS_PASSWORD production` → deploy lại.
 - Google có thể chặn tạm IP datacenter khi chạy nhiều; khi đó dùng **Chạy lại keyword lỗi** sau vài phút, hoặc chạy bản local.
 
 ## Chạy trên macOS
